@@ -1,0 +1,6 @@
+{
+  "name": "Grandeur HMS — Hotel & Restaurant Management System",
+  "description": "Full-stack Hotel & Restaurant Management System with centralized Express/MongoDB backend, RBAC authentication, real-time Socket.IO, and responsive Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

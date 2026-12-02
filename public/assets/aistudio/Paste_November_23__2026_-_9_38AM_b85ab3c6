@@ -1,0 +1,1330 @@
+# HOTEL MANAGEMENT SYSTEM
+## Complete Software Requirements Specification (SRS) & Technical Documentation
+
+**Project Type:** Full Stack Restaurant / Hotel Management System  
+**Version:** 1.0  
+**Architecture:** Client–Server Architecture  
+**Platforms:** Android Mobile App + Web Application  
+**Database:** MongoDB Atlas  
+**Backend:** Node.js + Express.js  
+**Real-Time Communication:** Socket.IO  
+
+---
+
+# 1. PROJECT OVERVIEW
+
+The Hotel Management System is a complete restaurant automation platform designed to manage daily hotel operations.
+
+The system allows staff to manage food menus, tables, reservations, orders, billing, kitchen operations, payments, and reports from a centralized platform.
+
+The application consists of:
+
+1. Waiter Mobile Application
+2. Admin Web Dashboard
+3. Reception / Cashier Dashboard
+4. Kitchen Display System (KDS)
+5. Backend REST API
+6. MongoDB Database
+
+All applications communicate with the same backend and database.
+
+# 2. PROJECT OBJECTIVES
+
+- Digitize restaurant operations.
+- Reduce manual order processing.
+- Automate billing and KOT generation.
+- Send real-time orders to kitchen departments.
+- Track food preparation status.
+- Notify reception when orders are ready.
+- Manage table reservations and availability.
+- Track sales, expenses and payments.
+- Generate daily, weekly and monthly reports.
+- Improve order accuracy and staff productivity.
+
+# 3. TECHNOLOGY STACK
+
+## 3.1 Mobile Application
+
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application |
+| TypeScript | Programming language |
+| React Navigation / Expo Router | Navigation |
+| Axios | API integration |
+| Socket.IO Client | Real-time updates |
+| AsyncStorage | Local preferences |
+| SQLite | Offline order queue where required |
+| React Native Paper | UI components |
+
+## 3.2 Web Application
+
+| Technology | Purpose |
+|---|---|
+| React.js | Web frontend |
+| TypeScript | Programming language |
+| Vite | Development and build |
+| React Router | Routing |
+| Axios | API integration |
+| Socket.IO Client | Real-time updates |
+| Recharts | Dashboard charts |
+| Tailwind CSS | UI styling |
+
+## 3.3 Backend
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Runtime |
+| Express.js | REST API |
+| MongoDB | Database |
+| Mongoose | ODM |
+| Socket.IO | Real-time communication |
+| JWT | Authentication |
+| bcryptjs | Password hashing |
+| Zod | Request validation |
+| Helmet | Security |
+| Multer | File upload |
+
+## 3.4 Hosting
+
+- Backend: AWS EC2 or VPS
+- Database: MongoDB Atlas
+- Web frontend: Vercel, Hostinger or AWS
+- Food images: AWS S3 or compatible object storage
+- Domain: Custom domain with HTTPS
+
+# 4. SYSTEM ARCHITECTURE
+
+The system follows a centralized backend architecture.
+
+### Architecture Components
+
+**Mobile Application**
+- Waiter POS
+- Table selection
+- Food selection
+- Order creation
+- Billing
+
+**Web Application**
+- Admin Dashboard
+- Reception Dashboard
+- Kitchen Display System
+
+**Backend**
+- Authentication
+- Menu APIs
+- Order APIs
+- Billing APIs
+- KOT APIs
+- Reservation APIs
+- Reports APIs
+- Socket.IO
+
+**Database**
+- Users
+- Menu
+- Categories
+- Tables
+- Reservations
+- Orders
+- KOT
+- Payments
+- Expenses
+
+### Architecture Diagram
+
+```text
+                 HOTEL MANAGEMENT SYSTEM
+                           |
+             +-------------+-------------+
+             |             |             |
+         MOBILE APP     WEB APP      WEB APP
+             |             |             |
+           WAITER        ADMIN       RECEPTION
+                           |
+                     KITCHEN KDS
+                           |
+                           |
+                   NODE.JS BACKEND
+                           |
+               +-----------+-----------+
+               |           |           |
+             REST API   SOCKET.IO   AUTH API
+               |           |           |
+               +-----------+-----------+
+                           |
+                      MONGODB
+                           |
+              +------------+------------+
+              |            |            |
+             MENU        ORDERS       PAYMENTS
+              |            |            |
+            TABLES        KOT         REPORTS
+```
+
+# 5. USER ROLES AND PERMISSIONS
+
+## 5.1 Super Admin
+
+- Create hotel accounts if multi-hotel support is enabled.
+- Manage hotel administrators.
+- View system-level information.
+- Manage platform settings.
+
+## 5.2 Hotel Admin
+
+- Manage menu categories.
+- Manage food items and pricing.
+- Manage staff.
+- Manage tables.
+- View all orders.
+- View payments.
+- Manage expenses.
+- View reports.
+- Configure tax settings.
+- Configure kitchen departments.
+
+## 5.3 Reception / Cashier
+
+- Create orders.
+- Select tables.
+- View kitchen order status.
+- Receive ready notifications.
+- Generate customer bills.
+- Collect payments.
+- Print receipts.
+- Manage reservations.
+
+## 5.4 Waiter
+
+- Login to mobile app.
+- View available tables.
+- Select table.
+- Browse menu.
+- Create orders.
+- Add food items.
+- Add special instructions.
+- Submit orders.
+- View preparation status.
+- Mark served orders as delivered to the table.
+
+## 5.5 Kitchen Staff
+
+- View assigned kitchen department orders.
+- Accept orders.
+- Start preparation.
+- Update item preparation status.
+- Mark items ready.
+- View completed kitchen tickets.
+
+## 5.6 Delivery Staff
+
+- View assigned delivery orders.
+- View customer details.
+- Update pickup status.
+- Update delivery status.
+- Mark delivery completed.
+
+# 6. MODULE-WISE FUNCTIONAL REQUIREMENTS
+
+## MODULE 1: Authentication & Staff Management
+
+Features:
+- Login and logout.
+- JWT authentication.
+- Password hashing.
+- Create staff accounts.
+- Update staff profiles.
+- Disable staff accounts.
+- Role-based authorization.
+- Password reset.
+- Login history.
+
+Fields:
+
+```text
+User
+ ├── name
+ ├── email
+ ├── mobile
+ ├── passwordHash
+ ├── role
+ ├── permissions
+ ├── isActive
+ ├── createdAt
+ └── updatedAt
+```
+
+## MODULE 2: Menu Management
+
+Food categories:
+
+1. Fresh Juice
+2. Milkshakes
+3. Ice Cream
+4. Starters
+5. Soups
+6. Breakfast
+7. Tiffin
+8. Lunch
+9. Meals
+10. Biriyani
+11. Fried Rice
+12. Noodles
+13. Dinner
+14. Snacks
+15. Beverages
+16. Desserts
+
+Food classifications:
+
+- VEG
+- NON_VEG
+- EGG
+
+Menu Item Fields:
+
+```text
+MenuItem
+ ├── name
+ ├── description
+ ├── image
+ ├── categoryId
+ ├── foodType
+ ├── price
+ ├── variants
+ ├── addOns
+ ├── kitchenDepartmentId
+ ├── preparationTime
+ ├── isAvailable
+ ├── isActive
+ └── timestamps
+```
+
+Features:
+- Add menu item.
+- Edit menu item.
+- Delete or archive menu item.
+- Upload food image.
+- Update prices.
+- Mark out of stock.
+- Add extra toppings.
+- Add size variants.
+- Search and filter.
+
+## MODULE 3: Kitchen Department Management
+
+Departments:
+
+- Juice Counter
+- Tiffin Counter
+- Main Kitchen
+- Non-Veg Kitchen
+- Dessert Counter
+
+Admin can create and configure kitchen departments.
+
+Each menu item must be assigned to a kitchen department.
+
+When an order contains items from multiple departments, the system must create separate KOT tickets for the relevant departments.
+
+## MODULE 4: Table Management
+
+Features:
+- Add table.
+- Edit table.
+- Delete or deactivate table.
+- Table number.
+- Seating capacity.
+- Floor / section.
+- Available status.
+- Occupied status.
+- Reserved status.
+- Table-wise order history.
+- Transfer order.
+- Merge tables.
+
+Table statuses:
+
+```text
+AVAILABLE
+RESERVED
+OCCUPIED
+CLEANING
+INACTIVE
+```
+
+## MODULE 5: Table Reservation
+
+Reservation fields:
+
+```text
+Reservation
+ ├── reservationNumber
+ ├── customerName
+ ├── mobile
+ ├── guestCount
+ ├── reservationDate
+ ├── startTime
+ ├── endTime
+ ├── tableIds
+ ├── status
+ ├── specialRequest
+ └── createdBy
+```
+
+Reservation statuses:
+
+- PENDING
+- CONFIRMED
+- SEATED
+- COMPLETED
+- CANCELLED
+- NO_SHOW
+
+The system must prevent conflicting bookings for the same table and time period.
+
+## MODULE 6: POS ORDER MANAGEMENT
+
+Order types:
+
+- DINE_IN
+- TAKEAWAY
+- DELIVERY
+
+Order creation workflow:
+
+1. Staff login.
+2. Select order type.
+3. Select table for dine-in.
+4. Select food category.
+5. Select menu items.
+6. Add quantity.
+7. Select variants and add-ons.
+8. Add item notes.
+9. Review cart.
+10. Submit order.
+11. Save order in MongoDB.
+12. Generate KOT.
+13. Notify kitchen.
+14. Update reception dashboard.
+
+Order fields:
+
+```text
+Order
+ ├── orderNumber
+ ├── orderType
+ ├── tableId
+ ├── customerDetails
+ ├── items[]
+ ├── subtotal
+ ├── discount
+ ├── taxBreakdown
+ ├── grandTotal
+ ├── orderStatus
+ ├── paymentStatus
+ ├── createdBy
+ ├── createdAt
+ └── updatedAt
+```
+
+Important:
+- Store historical item name and price snapshots.
+- Validate all prices on the server.
+- Never trust frontend-calculated totals.
+- Maintain order modification history.
+- Prevent duplicate submissions using an idempotency key.
+
+## MODULE 7: KOT MANAGEMENT
+
+KOT means Kitchen Order Ticket.
+
+When an order is submitted, the system generates Kitchen Order Tickets automatically.
+
+Example:
+
+Customer orders:
+
+- 2 Chicken Biriyani
+- 1 Fresh Lime Juice
+- 2 Parotta
+
+Generated tickets:
+
+**Main Kitchen KOT**
+- 2 Chicken Biriyani
+- 2 Parotta
+
+**Juice Counter KOT**
+- 1 Fresh Lime Juice
+
+KOT Fields:
+
+```text
+KOT
+ ├── kotNumber
+ ├── orderId
+ ├── departmentId
+ ├── items[]
+ ├── status
+ ├── createdAt
+ ├── acceptedAt
+ └── completedAt
+```
+
+KOT Status:
+
+- NEW
+- ACCEPTED
+- PREPARING
+- READY
+- COMPLETED
+- CANCELLED
+
+Each department receives only its assigned items.
+
+## MODULE 8: KITCHEN DISPLAY SYSTEM
+
+Kitchen staff use a full-screen tablet or computer.
+
+Dashboard sections:
+
+- New Orders
+- Accepted Orders
+- Preparing Orders
+- Ready Orders
+- Completed Orders
+
+Each order card displays:
+
+- KOT number.
+- Order number.
+- Table number.
+- Order type.
+- Food name.
+- Quantity.
+- Customizations.
+- Special instructions.
+- Order time.
+- Elapsed preparation time.
+
+Buttons:
+
+- Accept
+- Start Preparing
+- Mark Item Ready
+- Mark KOT Ready
+
+The KDS must automatically receive new orders through Socket.IO.
+
+If a connection is lost, it must reconnect and retrieve pending orders from the backend.
+
+## MODULE 9: RECEPTION DASHBOARD
+
+Features:
+- View new orders.
+- View preparing orders.
+- View ready orders.
+- View takeaway orders.
+- View delivery orders.
+- Identify table number.
+- Identify waiter.
+- Receive kitchen notifications.
+- Assign orders to waiters.
+- Mark orders served.
+- Generate bills.
+- Print receipts.
+- Manage payment.
+
+When kitchen staff marks an order item as READY, reception receives an instant notification.
+
+For orders with multiple kitchen departments, the system must track readiness per item and identify when the entire order is ready.
+
+## MODULE 10: BILLING & PAYMENT
+
+Billing features:
+
+- Automatic subtotal.
+- Item-wise quantity.
+- Item-level discounts.
+- Bill-level discounts.
+- Configurable GST.
+- Configurable service charges.
+- Round-off.
+- Grand total.
+- Payment collection.
+- Split payments.
+- Partial payments.
+- Due payments.
+- Refunds.
+- Invoice printing.
+
+Payment methods:
+
+- CASH
+- UPI
+- CARD
+- OTHER
+
+Payment statuses:
+
+- PENDING
+- PARTIAL
+- PAID
+- REFUNDED
+- FAILED
+
+The application must maintain payment records separately from orders.
+
+Tax calculations must follow the hotel's configured and applicable tax rules. Do not hardcode GST percentages.
+
+## MODULE 11: TAKEAWAY & DELIVERY
+
+Takeaway:
+
+- Customer name.
+- Mobile number.
+- Order items.
+- Parcel charges if applicable.
+- Payment status.
+- KOT status.
+
+Delivery:
+
+- Customer name.
+- Mobile number.
+- Address.
+- Delivery charges.
+- Assigned delivery staff.
+- Delivery status.
+
+Delivery statuses:
+
+- ORDER_RECEIVED
+- PREPARING
+- READY
+- PICKED_UP
+- OUT_FOR_DELIVERY
+- DELIVERED
+- CANCELLED
+
+## MODULE 12: INVENTORY MANAGEMENT
+
+Features:
+- Manage raw materials.
+- Stock quantity.
+- Units of measurement.
+- Purchase entries.
+- Supplier information.
+- Stock adjustment.
+- Stock consumption.
+- Low-stock notification.
+- Stock movement history.
+
+Optional advanced feature:
+Recipe-based inventory deduction when food orders are completed or processed according to the configured stock policy.
+
+## MODULE 13: EXPENSE MANAGEMENT
+
+Expense categories:
+
+- Rent
+- Electricity
+- Water
+- Staff Salary
+- Raw Materials
+- Maintenance
+- Transportation
+- Other Expenses
+
+Fields:
+
+```text
+Expense
+ ├── expenseNumber
+ ├── category
+ ├── description
+ ├── amount
+ ├── paymentMethod
+ ├── expenseDate
+ ├── receiptImage
+ └── createdBy
+```
+
+## MODULE 14: ADMIN DASHBOARD & REPORTS
+
+Dashboard statistics:
+
+- Today's Gross Sales.
+- Today's Net Sales.
+- Total Orders.
+- Pending Orders.
+- Completed Orders.
+- Cancelled Orders.
+- Dine-in Sales.
+- Takeaway Sales.
+- Delivery Sales.
+- Cash Collections.
+- UPI Collections.
+- Card Collections.
+- Tax Collected.
+- Discounts.
+- Total Expenses.
+- Estimated Operating Profit.
+
+Reports:
+
+1. Daily Sales Report.
+2. Weekly Sales Report.
+3. Monthly Sales Report.
+4. Yearly Sales Report.
+5. Category-wise Sales.
+6. Item-wise Sales.
+7. Payment Report.
+8. Staff-wise Sales.
+9. Order Cancellation Report.
+10. Expense Report.
+11. Inventory Report.
+
+Export:
+- Excel
+- PDF
+- CSV
+
+Profit calculations must account for the actual accounting treatment of expenses, cost of goods sold and other applicable costs. Sales alone must not be treated as profit.
+
+# 7. COMPLETE ORDER WORKFLOW
+
+```text
+STAFF LOGIN
+    |
+    v
+SELECT ORDER TYPE
+    |
+    +---- DINE IN
+    |        |
+    |        v
+    |    SELECT TABLE
+    |
+    +---- TAKEAWAY
+    |        |
+    |        v
+    |    CUSTOMER DETAILS
+    |
+    +---- DELIVERY
+             |
+             v
+        DELIVERY DETAILS
+             |
+             v
+        SELECT FOOD ITEMS
+             |
+             v
+        ADD TO CART
+             |
+             v
+        SERVER VALIDATES ORDER
+             |
+             v
+        SAVE ORDER IN DATABASE
+             |
+             v
+        GENERATE KOT
+             |
+             v
+        SEND TO KITCHEN
+             |
+             v
+        KITCHEN ACCEPTS
+             |
+             v
+        FOOD PREPARATION
+             |
+             v
+        MARK ITEMS READY
+             |
+             v
+        RECEPTION NOTIFICATION
+             |
+             v
+        WAITER COLLECTS FOOD
+             |
+             v
+        MARK AS SERVED
+             |
+             v
+        PAYMENT COLLECTION
+             |
+             v
+        GENERATE FINAL INVOICE
+             |
+             v
+        COMPLETE ORDER
+             |
+             v
+        UPDATE REPORTS
+```
+
+# 8. DATABASE DESIGN
+
+MongoDB Collections:
+
+| Collection | Purpose |
+|---|---|
+| users | Staff and admin |
+| categories | Food categories |
+| menuitems | Food menu |
+| kitchenDepartments | Kitchen sections |
+| tables | Table details |
+| reservations | Table bookings |
+| orders | Customer orders |
+| kots | Kitchen tickets |
+| payments | Payment transactions |
+| expenses | Hotel expenses |
+| inventoryItems | Stock items |
+| suppliers | Supplier details |
+| stockMovements | Inventory history |
+| settings | Hotel configuration |
+| auditLogs | Activity history |
+
+Database requirements:
+- Use MongoDB ObjectId references.
+- Add schema validation.
+- Use timestamps.
+- Add indexes for order numbers and frequently searched fields.
+- Use unique indexes for relevant business identifiers.
+- Use transactions for operations that require multiple related database writes.
+- Store item price snapshots.
+- Preserve completed order and payment history.
+
+# 9. SOCKET.IO EVENTS
+
+Real-time communication events:
+
+| Event | Description |
+|---|---|
+| order:new | New order created |
+| kot:created | New KOT created |
+| kitchen:accepted | Kitchen accepts order |
+| kitchen:preparing | Food preparation starts |
+| kitchen:item-ready | Individual item ready |
+| kitchen:ready | Kitchen ticket ready |
+| order:served | Food served |
+| order:completed | Order completed |
+| reservation:created | New reservation |
+| payment:completed | Payment completed |
+
+Use authenticated Socket.IO connections.
+
+Recommended rooms:
+
+```text
+hotel:{hotelId}
+kitchen:{departmentId}
+reception:{hotelId}
+waiter:{userId}
+admin:{hotelId}
+```
+
+All room membership and event permissions must be validated by the backend.
+
+# 10. REST API DOCUMENTATION
+
+Base URL:
+
+```text
+http://localhost:5000/api
+```
+
+## Authentication
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /auth/login | Login |
+| POST | /auth/logout | Logout |
+| GET | /auth/me | Current user |
+| POST | /auth/change-password | Change password |
+| POST | /auth/refresh | Refresh token |
+
+## Staff Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /users | Create user |
+| GET | /users | List users |
+| GET | /users/:id | User details |
+| PUT | /users/:id | Update user |
+| PATCH | /users/:id/status | Enable/disable user |
+| DELETE | /users/:id | Deactivate user |
+
+## Category Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /categories | Create category |
+| GET | /categories | List categories |
+| GET | /categories/:id | Category details |
+| PUT | /categories/:id | Update category |
+| DELETE | /categories/:id | Deactivate category |
+
+## Menu Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /menu | Add food item |
+| GET | /menu | List food items |
+| GET | /menu/:id | Food details |
+| PUT | /menu/:id | Update food item |
+| DELETE | /menu/:id | Deactivate item |
+| PATCH | /menu/:id/availability | Update availability |
+
+## Table Management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /tables | Create table |
+| GET | /tables | List tables |
+| PUT | /tables/:id | Update table |
+| GET | /tables/:id/orders | Table orders |
+| POST | /tables/merge | Merge tables |
+| POST | /tables/transfer | Transfer table order |
+
+## Reservations
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /reservations | Create booking |
+| GET | /reservations | List bookings |
+| GET | /reservations/:id | Booking details |
+| PUT | /reservations/:id | Update booking |
+| PATCH | /reservations/:id/status | Change status |
+| DELETE | /reservations/:id | Cancel booking |
+
+## Orders
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /orders | Create order |
+| GET | /orders | List orders |
+| GET | /orders/:id | Order details |
+| PUT | /orders/:id | Modify order |
+| PATCH | /orders/:id/status | Update order status |
+| POST | /orders/:id/cancel | Cancel order |
+| GET | /orders/:id/history | Order history |
+
+## KOT
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /kot | List KOT |
+| GET | /kot/:id | KOT details |
+| PATCH | /kot/:id/accept | Accept KOT |
+| PATCH | /kot/:id/prepare | Start preparation |
+| PATCH | /kot/:id/ready | Mark KOT ready |
+| PATCH | /kot/items/:itemId/ready | Mark item ready |
+
+## Billing & Payments
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /payments | Record payment |
+| GET | /payments | List payments |
+| GET | /payments/:id | Payment details |
+| POST | /payments/split | Split payment |
+| POST | /payments/refund | Refund payment |
+| GET | /billing/:orderId | Generate invoice |
+| GET | /billing/:orderId/pdf | Download invoice PDF |
+
+## Reports
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /reports/dashboard | Dashboard data |
+| GET | /reports/sales | Sales report |
+| GET | /reports/items | Item report |
+| GET | /reports/payments | Payment report |
+| GET | /reports/expenses | Expense report |
+| GET | /reports/export/excel | Export Excel |
+| GET | /reports/export/pdf | Export PDF |
+
+# 11. FRONTEND SCREEN DOCUMENTATION
+
+## Waiter Mobile Application
+
+1. Splash Screen
+2. Login Screen
+3. Home Dashboard
+4. Table List
+5. Table Details
+6. Food Categories
+7. Food Items
+8. Food Details
+9. Cart Screen
+10. Order Confirmation
+11. Order Tracking
+12. My Orders
+13. Profile
+
+## Admin Dashboard
+
+1. Admin Login
+2. Dashboard
+3. Menu Categories
+4. Menu Items
+5. Kitchen Departments
+6. Tables
+7. Reservations
+8. Orders
+9. KOT Monitoring
+10. Billing
+11. Payments
+12. Staff Management
+13. Inventory
+14. Expenses
+15. Reports
+16. Settings
+
+## Kitchen Display System
+
+1. Kitchen Login
+2. Department Selection
+3. New Orders
+4. Accepted Orders
+5. Preparing Orders
+6. Ready Orders
+7. Completed Orders
+
+## Reception Dashboard
+
+1. Reception Login
+2. Order Overview
+3. New Orders
+4. Preparing Orders
+5. Ready Orders
+6. Served Orders
+7. Table Status
+8. Reservations
+9. Billing
+10. Payment
+11. Receipt Printing
+
+# 12. PROJECT FOLDER STRUCTURE
+
+```text
+HotelManagement/
+│
+├── backend/
+│   ├── config/
+│   ├── models/
+│   ├── controllers/
+│   ├── routes/
+│   ├── middleware/
+│   ├── services/
+│   ├── sockets/
+│   ├── validators/
+│   ├── utils/
+│   ├── tests/
+│   ├── server.js
+│   ├── package.json
+│   └── .env
+│
+├── admin-dashboard/
+│   └── src/
+│       ├── api/
+│       ├── assets/
+│       ├── components/
+│       ├── hooks/
+│       ├── layouts/
+│       ├── pages/
+│       ├── routes/
+│       ├── services/
+│       ├── types/
+│       └── utils/
+│
+├── kitchen-display/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── screens/
+│       ├── services/
+│       └── types/
+│
+├── reception-dashboard/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── screens/
+│       ├── services/
+│       └── types/
+│
+├── waiter-app/
+│   └── src/
+│       ├── api/
+│       ├── assets/
+│       ├── components/
+│       ├── navigation/
+│       ├── screens/
+│       ├── services/
+│       ├── storage/
+│       └── types/
+│
+├── documentation/
+│   ├── SRS.md
+│   ├── DATABASE.md
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── TESTING.md
+│   └── DEPLOYMENT.md
+│
+└── README.md
+```
+
+# 13. SECURITY REQUIREMENTS
+
+- JWT-based authentication.
+- Secure password hashing.
+- Role-based API access.
+- Input validation.
+- Rate limiting.
+- Helmet security headers.
+- HTTPS in production.
+- Environment variable protection.
+- Secure file uploads.
+- Payment verification.
+- Audit logging.
+- Database backup.
+- Protection against unauthorized order modifications.
+- Restrict kitchen staff to assigned departments.
+- Restrict staff access to authorized hotel records.
+
+# 14. OFFLINE SUPPORT
+
+The waiter mobile app should support a controlled offline mode.
+
+Features:
+- Cache menu data.
+- Cache table information.
+- Store pending orders locally.
+- Display sync status.
+- Synchronize orders after internet restoration.
+
+Important:
+Offline orders must not be assumed to be confirmed until the server acknowledges them.
+
+Prevent duplicate orders using unique client-generated order IDs and idempotency checks.
+
+Payment confirmation must always be verified by the backend.
+
+# 15. PRINTER INTEGRATION
+
+Supported printer types:
+
+- 58mm Thermal Printer.
+- 80mm Thermal Printer.
+- Network ESC/POS Printer.
+- Bluetooth ESC/POS Printer.
+
+Printing types:
+
+1. Kitchen KOT.
+2. Customer Invoice.
+3. Payment Receipt.
+4. Duplicate Receipt.
+
+The system should support printer configuration by department and reception counter.
+
+# 16. TESTING REQUIREMENTS
+
+## Functional Testing
+
+- Login and logout.
+- Create staff.
+- Create menu.
+- Update menu price.
+- Add tables.
+- Reserve tables.
+- Create dine-in order.
+- Create takeaway order.
+- Create delivery order.
+- Generate KOT.
+- Kitchen order updates.
+- Reception notifications.
+- Billing calculation.
+- Payment processing.
+- Receipt printing.
+- Sales reports.
+
+## Integration Testing
+
+Verify:
+- Mobile app to backend.
+- Web dashboard to backend.
+- Backend to MongoDB.
+- POS to KOT.
+- KOT to kitchen.
+- Kitchen to reception.
+- Payment to invoice.
+- Completed orders to reports.
+
+## Performance Testing
+
+Test:
+- Multiple staff logins.
+- Multiple simultaneous orders.
+- Real-time notifications.
+- Large menu lists.
+- Report generation.
+- Database query performance.
+
+## Security Testing
+
+- Unauthorized API access.
+- Invalid JWT.
+- Role permission violations.
+- Duplicate payment requests.
+- Duplicate order submissions.
+- Invalid input.
+- Unauthorized data access.
+
+# 17. DEPLOYMENT DOCUMENTATION
+
+## Development Environment
+
+Backend:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Admin Dashboard:
+
+```bash
+cd admin-dashboard
+npm install
+npm run dev
+```
+
+Kitchen Display:
+
+```bash
+cd kitchen-display
+npm install
+npm run dev
+```
+
+Reception Dashboard:
+
+```bash
+cd reception-dashboard
+npm install
+npm run dev
+```
+
+Waiter App:
+
+```bash
+cd waiter-app
+npm install
+npx expo start
+```
+
+## Production Environment
+
+1. Configure production MongoDB Atlas.
+2. Deploy Node.js backend on AWS EC2 or VPS.
+3. Configure environment variables.
+4. Configure HTTPS.
+5. Deploy web applications.
+6. Configure production API URL.
+7. Configure Socket.IO URL.
+8. Generate Android APK or AAB.
+9. Configure printer connectivity.
+10. Perform production testing.
+11. Configure monitoring and backups.
+
+# 18. DEVELOPMENT PHASES
+
+| Phase | Module | Deliverable |
+|---|---|---|
+| 1 | Backend Setup | Running API |
+| 2 | Authentication | Login and roles |
+| 3 | Menu Management | Food CRUD |
+| 4 | Kitchen Departments | Department setup |
+| 5 | Table Management | Table operations |
+| 6 | Reservations | Booking system |
+| 7 | POS | Order creation |
+| 8 | Billing | Invoice and payment |
+| 9 | KOT | Kitchen tickets |
+| 10 | Kitchen Display | Real-time KDS |
+| 11 | Reception | Order tracking |
+| 12 | Waiter App | Mobile POS |
+| 13 | Admin Dashboard | Analytics |
+| 14 | Inventory | Stock management |
+| 15 | Reports | Excel/PDF |
+| 16 | Printer | KOT and receipt |
+| 17 | Testing | QA verification |
+| 18 | Deployment | Production release |
+
+# 19. ACCEPTANCE CRITERIA
+
+The project will be considered ready for initial production release when:
+
+1. Admin can create and manage food menus.
+2. Staff can log in with authorized roles.
+3. Waiter can create table orders.
+4. Reception can create orders.
+5. Orders are saved correctly in MongoDB.
+6. KOT is generated automatically.
+7. Kitchen receives department-wise orders.
+8. Kitchen can update preparation status.
+9. Reception receives ready notifications.
+10. Waiter can mark food served.
+11. Billing calculates correct totals.
+12. Payment records are stored correctly.
+13. Customer receipts can be printed.
+14. Admin can view daily sales.
+15. Admin can generate date-wise reports.
+16. Unauthorized users cannot access protected data.
+17. Disconnected devices can reconnect and recover pending orders.
+
+# 20. FUTURE ENHANCEMENTS
+
+- Multi-branch restaurant support.
+- Customer QR menu.
+- Customer online ordering.
+- Loyalty points.
+- Coupon management.
+- WhatsApp notifications.
+- Customer feedback.
+- Advanced inventory and recipe management.
+- Supplier purchase management.
+- AI sales forecasting.
+- Food wastage analytics.
+- Multi-language support.
+
+---
+
+# FINAL PROJECT DELIVERABLES
+
+The completed project should contain:
+
+1. React Native Waiter Mobile App.
+2. React Admin Web Dashboard.
+3. React Kitchen Display System.
+4. React Reception Dashboard.
+5. Node.js Express Backend.
+6. MongoDB Database.
+7. Socket.IO Real-Time System.
+8. Complete REST API.
+9. POS Billing System.
+10. KOT Management.
+11. Thermal Printer Integration.
+12. Reports and Analytics.
+13. Excel and PDF Export.
+14. Testing Documentation.
+15. Deployment Documentation.
+
+**Project Goal:** Build a reliable, secure, scalable and production-ready Restaurant Management System that manages the complete workflow from order creation to kitchen preparation, serving, billing, payment and sales reporting.
