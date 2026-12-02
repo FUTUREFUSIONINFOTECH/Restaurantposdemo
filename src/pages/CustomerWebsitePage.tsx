@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { getImageUrl } from '../utils/imageUtils';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -432,11 +433,14 @@ export function CustomerWebsitePage() {
                       <div className="relative h-36 bg-slate-100">
                         {item.image ? (
                           <img
-                            src={item.image}
-                            alt={item.name}
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
+  src={getImageUrl(item.image)}
+  alt={item.name}
+  referrerPolicy="no-referrer"
+  className="h-full w-full object-cover"
+  onError={(e) => {
+    e.currentTarget.style.display = 'none';
+  }}
+/>
                         ) : (
                           <div className="flex h-full items-center justify-center text-slate-400">
                             <Utensils className="h-7 w-7" />

@@ -3,7 +3,7 @@ import { Pencil, Plus, Search, Trash2, Upload, Utensils, X } from 'lucide-react'
 import { useDemoStore } from '../context/DemoStoreContext.tsx';
 import { FOOD_IMAGES, PRESET_FOOD_IMAGE_OPTIONS } from '../demo/seedData.ts';
 import type { DemoMenuItem, FoodType } from '../types/index.ts';
-
+import { getImageUrl } from '../utils/imageUtils';
 export function MenuPage() {
   const { state, addMenuItem, updateMenuItem, deleteMenuItem } = useDemoStore();
   const sym = state.settings.currencySymbol;
@@ -189,11 +189,14 @@ export function MenuPage() {
                 <div className="relative h-40 bg-slate-100">
                   {item.image ? (
                     <img
-                      src={item.image}
-                      alt={item.name}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
+  src={getImageUrl(item.image)}
+  alt={item.name}
+  referrerPolicy="no-referrer"
+  className="h-full w-full object-cover"
+  onError={(e) => {
+    e.currentTarget.style.display = 'none';
+  }}
+/>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-slate-400">
                       <Utensils className="h-8 w-8" />

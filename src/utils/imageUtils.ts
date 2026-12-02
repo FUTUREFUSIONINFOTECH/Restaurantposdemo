@@ -1,6 +1,11 @@
 
+/**
+ * Centralized image resolver for Restaurant POS.
+ * Supports Vite assets and GitHub Pages deployment.
+ */
+
 const imageModules = import.meta.glob(
-  '/src/assets/images/*.{png,jpg,jpeg,webp,avif,svg}',
+  '../assets/images/*.{png,jpg,jpeg,webp,avif,svg}',
   {
     eager: true,
     query: '?url',
@@ -10,40 +15,51 @@ const imageModules = import.meta.glob(
 
 const imageMap: Record<string, string> = {};
 
-Object.entries(imageModules).forEach(([path, url]) => {
+for (const [path, url] of Object.entries(imageModules)) {
   const filename = path.split('/').pop()?.toLowerCase();
 
   if (filename) {
     imageMap[filename] = url;
   }
-});
+}
 
 export function getImageUrl(
-  filename?: string | null
+  image?: string | null
 ): string {
-  if (!filename) return '';
+  if (!image) return '';
 
-  // Preserve external URLs and data URLs
-  if (
-    filename.startsWith('https://') ||
-    filename.startsWith('http://') ||
-    filename.startsWith('data:')
-  ) {
-    return filename;
+  const value = image.trim();
+
+  if (!value) return '';
+
+  // Preserve external and browser-generated image URLs
+  if (/^(https?:\/\/|data:|blob:)/i.test(value)) {
+    return value;
   }
 
-  const cleanFilename = filename
-    .split('/')
-    .pop()
-    ?.toLowerCase();
+  // Extract filename
+  let filename = value.split('?')[0].split('#')[0];
 
-  if (!cleanFilename) return '';
+  filename = filename.split('/').pop() || '';
 
-  // Vite-managed asset URL
-  if (imageMap[cleanFilename]) {
-    return imageMap[cleanFilename];
+  try {
+    filename = decodeURIComponent(filename);
+  } catch {
+    // Keep original filename if decoding fails
   }
 
-  // Fallback for files copied into dist/src/assets/images
-  return `${import.meta.env.BASE_URL}src/assets/images/${encodeURIComponent(cleanFilename)}`;
+  const normalizedFilename = filename.toLowerCase();
+
+  if (!normalizedFilename) return '';
+
+  // Use Vite-managed image URL
+  if (imageMap[normalizedFilename]) {
+    return imageMap[normalizedFilename];
+  }
+
+  // Fallback for copied source assets
+  return (
+    `${import.meta.env.BASE_URL}src/assets/images/` +
+    encodeURIComponent(filename)
+  );
 }

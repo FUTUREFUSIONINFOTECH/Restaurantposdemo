@@ -4,7 +4,7 @@ import { CheckCircle2, FileText, Minus, Plus, Search, Trash2, Utensils } from 'l
 import { InvoiceModal } from '../components/InvoiceModal.tsx';
 import { useDemoStore } from '../context/DemoStoreContext.tsx';
 import type { DemoOrder, FoodType, OrderType, PaymentMethod } from '../types/index.ts';
-
+import { getImageUrl } from '../utils/imageUtils';
 interface CartLine {
   menuItemId: string;
   name: string;
@@ -267,11 +267,14 @@ export function POSPage() {
                   <div className="relative h-28 w-full bg-slate-100">
                     {item.image ? (
                       <img
-                        src={item.image}
-                        alt={item.name}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
+  src={getImageUrl(item.image)}
+  alt={item.name}
+  referrerPolicy="no-referrer"
+  className="h-full w-full object-cover"
+  onError={(e) => {
+    e.currentTarget.style.display = 'none';
+  }}
+/>
                     ) : (
                       <div className="flex h-full items-center justify-center text-slate-400">
                         <Utensils className="h-6 w-6" />

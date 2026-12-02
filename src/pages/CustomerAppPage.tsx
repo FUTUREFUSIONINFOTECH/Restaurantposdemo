@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Utensils,
 } from 'lucide-react';
+import { getImageUrl } from '../utils/imageUtils';
 import { CustomerSignInView } from '../components/CustomerSignInView.tsx';
 import { InvoiceModal } from '../components/InvoiceModal.tsx';
 import { useDemoStore } from '../context/DemoStoreContext.tsx';
@@ -268,12 +269,15 @@ export function CustomerAppPage() {
                       key={item.id}
                       className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2.5"
                     >
-                      <img
-                        src={item.image || FOOD_IMAGES.dosa}
-                        alt={item.name}
-                        referrerPolicy="no-referrer"
-                        className="h-16 w-16 shrink-0 rounded-md object-cover"
-                      />
+                     <img
+  src={getImageUrl(item.image || FOOD_IMAGES.dosa)}
+  alt={item.name}
+  referrerPolicy="no-referrer"
+  className="h-16 w-16 shrink-0 rounded-md object-cover"
+  onError={(e) => {
+    e.currentTarget.src = getImageUrl(FOOD_IMAGES.dosa);
+  }}
+/>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-sm font-semibold text-slate-900">
                           {item.name}
@@ -379,11 +383,14 @@ export function CustomerAppPage() {
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-slate-100">
                       {item.image ? (
                         <img
-                          src={item.image}
-                          alt={item.name}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
+  src={getImageUrl(item.image)}
+  alt={item.name}
+  referrerPolicy="no-referrer"
+  className="h-full w-full object-cover"
+  onError={(e) => {
+    e.currentTarget.style.display = 'none';
+  }}
+/>
                       ) : (
                         <div className="flex h-full items-center justify-center text-slate-400">
                           <Utensils className="h-5 w-5" />
