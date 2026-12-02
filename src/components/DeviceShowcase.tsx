@@ -52,7 +52,13 @@ function getInitialExperience(): DemoExperience {
   ) {
     return view;
   }
-  const path = window.location.pathname;
+  // Remove Vite's deployment base (for example /Restaurantposdemo/)
+  // before matching application routes. This works both locally and on GitHub Pages.
+  const basePath = import.meta.env.BASE_URL;
+  const pathname = window.location.pathname;
+  const path = pathname.startsWith(basePath)
+    ? `/${pathname.slice(basePath.length)}`
+    : pathname;
   if (path === '/customer-web') return 'customer-web';
   if (path === '/customer-app') return 'customer-app';
   if (path === '/super-admin') return 'super-admin';
@@ -172,7 +178,8 @@ export function DeviceShowcase({ children }: DeviceShowcaseProps) {
   };
 
   const handleCopyShareLink = async (targetDevice: DeviceMode) => {
-    const url = new URL(window.location.origin);
+    // Include the repository base path in shared GitHub Pages links.
+    const url = new URL(import.meta.env.BASE_URL, window.location.origin);
     url.searchParams.set('view', experience);
     url.searchParams.set('device', targetDevice);
     try {
@@ -205,7 +212,11 @@ export function DeviceShowcase({ children }: DeviceShowcaseProps) {
     );
   }
 
-  const iframeSrc = `${iframeRoute}?embedded=1`;
+  // iframe routes must include Vite's base path. Without it, GitHub Pages
+  // requests /customer-app instead of /Restaurantposdemo/customer-app (404).
+  const normalizedIframeRoute = iframeRoute.replace(/^\/+/, '');
+  const iframePath = `${import.meta.env.BASE_URL}${normalizedIframeRoute}`;
+  const iframeSrc = `${iframePath}?embedded=1`;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
