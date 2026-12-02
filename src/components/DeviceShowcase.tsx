@@ -86,7 +86,11 @@ export function DeviceShowcase({ children }: DeviceShowcaseProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(window.location.search);
-  const isEmbedded = params.get('embedded') === '1';
+  // Any app loaded inside the device preview iframe must render only its page content.
+  // The frame check is a fallback in case a host or redirect drops the embedded query.
+  const isEmbedded =
+    params.get('embedded') === '1' ||
+    (typeof window !== 'undefined' && window.self !== window.top);
 
   const [experience, setExperience] = useState<DemoExperience>(() => getInitialExperience());
   const [device, setDevice] = useState<DeviceMode>(() => getInitialDeviceMode(getInitialExperience()));
@@ -216,7 +220,9 @@ export function DeviceShowcase({ children }: DeviceShowcaseProps) {
   // requests /customer-app instead of /Restaurantposdemo/customer-app (404).
   const normalizedIframeRoute = iframeRoute.replace(/^\/+/, '');
   const iframePath = `${import.meta.env.BASE_URL}${normalizedIframeRoute}`;
-  const iframeSrc = `${iframePath}?embedded=1`;
+  const iframeUrl = new URL(iframePath, window.location.origin);
+  iframeUrl.searchParams.set('embedded', '1');
+  const iframeSrc = `${iframeUrl.pathname}${iframeUrl.search}${iframeUrl.hash}`;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
