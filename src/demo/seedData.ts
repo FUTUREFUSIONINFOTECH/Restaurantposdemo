@@ -13,12 +13,14 @@ import type {
   DemoTable,
 } from '../types/index.ts';
 
+// Vite resolves these files at build time and generates deployment-safe URLs.
+// This works on localhost and GitHub Pages under /Restaurantposdemo/.
 export const FOOD_IMAGES = {
-  biriyani: '/src/assets/images/food_chicken_biriyani_1795408325219.jpg',
-  dosa: '/src/assets/images/food_masala_dosa_1795408324663.jpg',
-  tikka: '/src/assets/images/food_paneer_tikka_1795408324860.jpg',
-  juice: '/src/assets/images/food_fresh_juice_1795408325548.jpg',
-  friedRice: '/src/assets/images/food_fried_rice_meals_1795408324607.jpg',
+  biriyani: new URL('../assets/images/food_chicken_biriyani_1795408325219.jpg', import.meta.url).href,
+  dosa: new URL('../assets/images/food_masala_dosa_1795408324663.jpg', import.meta.url).href,
+  tikka: new URL('../assets/images/food_paneer_tikka_1795408324860.jpg', import.meta.url).href,
+  juice: new URL('../assets/images/food_fresh_juice_1795408325548.jpg', import.meta.url).href,
+  friedRice: new URL('../assets/images/food_fried_rice_meals_1795408324607.jpg', import.meta.url).href,
 } as const;
 
 export const PRESET_FOOD_IMAGE_OPTIONS = [
