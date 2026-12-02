@@ -1,8 +1,20 @@
+
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom';
+
 import { DeviceShowcase } from './components/DeviceShowcase.tsx';
-import { DemoStoreProvider, useDemoStore } from './context/DemoStoreContext.tsx';
+import {
+  DemoStoreProvider,
+  useDemoStore,
+} from './context/DemoStoreContext.tsx';
+
 import { AdminLayout } from './layouts/AdminLayout.tsx';
+
 import { AuthPage } from './pages/AuthPage.tsx';
 import { CustomerAppPage } from './pages/CustomerAppPage.tsx';
 import { CustomerWebsitePage } from './pages/CustomerWebsitePage.tsx';
@@ -24,10 +36,24 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/customer-web" element={<CustomerWebsitePage />} />
-      <Route path="/customer-app" element={<CustomerAppPage />} />
-      <Route path="/login" element={<AuthPage />} />
+      {/* Customer portals */}
+      <Route
+        path="/customer-web"
+        element={<CustomerWebsitePage />}
+      />
 
+      <Route
+        path="/customer-app"
+        element={<CustomerAppPage />}
+      />
+
+      {/* Authentication */}
+      <Route
+        path="/login"
+        element={<AuthPage />}
+      />
+
+      {/* Super Admin */}
       <Route
         path="/super-admin"
         element={
@@ -38,25 +64,79 @@ function AppRoutes() {
           )
         }
       >
-        <Route index element={<SuperAdminPage />} />
+        <Route
+          index
+          element={<SuperAdminPage />}
+        />
       </Route>
 
+      {/* Staff / Restaurant Admin */}
       {!currentUser ? (
-        <Route path="*" element={<AuthPage defaultPortal="HOTEL" />} />
+        <Route
+          path="*"
+          element={<AuthPage defaultPortal="HOTEL" />}
+        />
       ) : (
         <Route element={<AdminLayout />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/pos" element={<POSPage />} />
-          <Route path="/tables" element={<TablesPage />} />
-          <Route path="/kds" element={<KitchenDisplayPage />} />
-          <Route path="/reception" element={<ReceptionPage />} />
-          <Route path="/reservations" element={<ReservationsPage />} />
-          <Route path="/takeaway-delivery" element={<TakeawayDeliveryPage />} />
-          <Route path="/menu" element={<MenuPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/staff" element={<StaffPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="/"
+            element={<DashboardPage />}
+          />
+
+          <Route
+            path="/pos"
+            element={<POSPage />}
+          />
+
+          <Route
+            path="/tables"
+            element={<TablesPage />}
+          />
+
+          <Route
+            path="/kds"
+            element={<KitchenDisplayPage />}
+          />
+
+          <Route
+            path="/reception"
+            element={<ReceptionPage />}
+          />
+
+          <Route
+            path="/reservations"
+            element={<ReservationsPage />}
+          />
+
+          <Route
+            path="/takeaway-delivery"
+            element={<TakeawayDeliveryPage />}
+          />
+
+          <Route
+            path="/menu"
+            element={<MenuPage />}
+          />
+
+          <Route
+            path="/reports"
+            element={<ReportsPage />}
+          />
+
+          <Route
+            path="/staff"
+            element={<StaffPage />}
+          />
+
+          <Route
+            path="/settings"
+            element={<SettingsPage />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Route>
       )}
     </Routes>
@@ -65,7 +145,7 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <DeviceShowcase>
         <DemoStoreProvider>
           <AppRoutes />
